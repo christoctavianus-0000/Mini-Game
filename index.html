@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1017">
+  <meta name="description" content="A growing collection of faithful, standalone 1:1 browser recreations of classic RPG card mini-games.">
+  <title>Mini Game | Arcade Hub</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/arcade-seal.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    (function(){try{var t=localStorage.getItem('mini_game_theme')||localStorage.getItem('game_guide_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');else if(t==='dark')document.documentElement.removeAttribute('data-theme');}catch(e){}})();
+  </script>
+  <script src="themeToggle.js"></script>
+  <script src="launcher.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-abyss: #0b1017;
+      --bg-surface: #111823;
+      --bg-card: #141d2b;
+      --bg-card-hover: #192536;
+      --paper: #f3efe6;
+      --muted: #9aa8b8;
+      --subtle: #667587;
+      --line: rgba(243, 239, 230, 0.12);
+      --line-strong: rgba(243, 239, 230, 0.24);
+      --blue: #38bdf8;
+      --blue-glow: rgba(56, 189, 248, 0.14);
+      --gold: #e5b869;
+      --gold-glow: rgba(229, 184, 105, 0.16);
+      --indigo: #818cf8;
+      --indigo-glow: rgba(129, 140, 248, 0.18);
+      --font-display: 'Cinzel', Georgia, "Times New Roman", serif;
+      --font-body: 'Inter', "Segoe UI", system-ui, sans-serif;
+      --font-tech: 'Rajdhani', system-ui, sans-serif;
+      font-family: var(--font-body);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-abyss: #eef2f7;
+      --bg-surface: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-hover: #ffffff;
+      --paper: #1e293b;
+      --muted: #475569;
+      --subtle: #64748b;
+      --line: rgba(15, 23, 42, 0.12);
+      --line-strong: rgba(15, 23, 42, 0.24);
+      --blue: #0284c7;
+      --blue-glow: rgba(2, 132, 199, 0.12);
+      --gold: #b45309;
+      --gold-glow: rgba(180, 83, 9, 0.12);
+      --indigo: #4338ca;
+      --indigo-glow: rgba(67, 56, 202, 0.14);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+      background-color: var(--bg-abyss);
+      background-image:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(229, 184, 105, 0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 55% 40% at 15% 20%, rgba(56, 189, 248, 0.05) 0%, transparent 65%);
+      color: var(--paper);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      padding: clamp(1.25rem, 4vw, 3.5rem);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Masthead ── */
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .masthead-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .seal {
+      display: grid;
+      width: 2.4rem;
+      height: 2.4rem;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid rgba(229, 184, 105, 0.45);
+      background: rgba(229, 184, 105, 0.08);
+      color: var(--gold);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    [data-theme="light"] .seal {
+      border-color: rgba(180, 83, 9, 0.35);
+      background: rgba(180, 83, 9, 0.08);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .masthead-title {
+      font-family: var(--font-tech);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--paper);
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      color: var(--gold);
+      cursor: pointer;
+      transition: transform 0.15s ease-out, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--gold);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    .theme-toggle-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .theme-icon-sun { display: none; }
+    .theme-icon-moon { display: block; }
+    [data-theme="light"] .theme-icon-sun { display: block; }
+    [data-theme="light"] .theme-icon-moon { display: none; }
+
+    .masthead-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: var(--font-tech);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    [data-theme="light"] .masthead-status {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* ── Hero Section ── */
+    main {
+      padding: clamp(2.5rem, 7vh, 4.75rem) 0 2.5rem;
+      flex: 1;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      font-family: var(--font-tech);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    h1 {
+      max-width: 16ch;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6.5vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--paper);
+    }
+
+    .intro {
+      max-width: 44rem;
+      margin: 1.25rem 0 2.75rem;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      line-height: 1.65;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-label {
+      font-family: var(--font-tech);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .section-meta {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .section-count {
+      font-family: var(--font-tech);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--subtle);
+    }
+
+    .source-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      gap: 2px;
+    }
+
+    .source-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-tech);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .source-btn:hover {
+      color: var(--paper);
+    }
+
+    .source-btn[aria-pressed="true"] {
+      background: var(--gold);
+      color: #0b1017;
+    }
+
+    [data-theme="light"] .source-btn[aria-pressed="true"] {
+      color: #ffffff;
+    }
+
+    .source-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* ── Arcade Grid ── */
+    .library {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .collection {
+      position: relative;
+      display: flex;
+      min-height: 17.5rem;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: clamp(1.35rem, 3vw, 2rem);
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-surface) 100%);
+      text-decoration: none;
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .collection:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(180deg, var(--bg-card-hover) 0%, var(--bg-card) 100%);
+      border-color: var(--line-strong);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] .collection:hover {
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    .collection:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    .collection.digimon:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px var(--blue-glow);
+    }
+
+    .collection.bnd:hover {
+      border-color: rgba(229, 184, 105, 0.52);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px var(--gold-glow);
+    }
+
+    .collection.tripletriad:hover {
+      border-color: rgba(129, 140, 248, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px var(--indigo-glow);
+    }
+
+    [data-theme="light"] .collection.digimon:hover {
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14);
+    }
+
+    [data-theme="light"] .collection.bnd:hover {
+      box-shadow: 0 10px 24px rgba(180, 83, 9, 0.14);
+    }
+
+    [data-theme="light"] .collection.tripletriad:hover {
+      box-shadow: 0 10px 24px rgba(67, 56, 202, 0.14);
+    }
+
+    .collection-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: auto;
+    }
+
+    .collection-mark {
+      display: grid;
+      width: 3.25rem;
+      height: 3.25rem;
+      place-items: center;
+      border-radius: 10px;
+      border: 1px solid currentColor;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    [data-theme="light"] .collection-mark {
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .collection-badge {
+      font-family: var(--font-tech);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+
+    .digimon .collection-mark, .digimon .collection-title { color: var(--blue); }
+    .digimon .collection-badge {
+      border-color: rgba(56, 189, 248, 0.28);
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .bnd .collection-mark, .bnd .collection-title { color: var(--gold); }
+    .bnd .collection-badge {
+      border-color: rgba(229, 184, 105, 0.3);
+      color: var(--gold);
+      background: rgba(229, 184, 105, 0.08);
+    }
+
+    .tripletriad .collection-mark, .tripletriad .collection-title { color: var(--indigo); }
+    .tripletriad .collection-badge {
+      border-color: rgba(129, 140, 248, 0.3);
+      color: var(--indigo);
+      background: rgba(129, 140, 248, 0.08);
+    }
+
+    [data-theme="light"] .digimon .collection-badge {
+      border-color: rgba(2, 132, 199, 0.28);
+      background: rgba(2, 132, 199, 0.08);
+    }
+    [data-theme="light"] .bnd .collection-badge {
+      border-color: rgba(180, 83, 9, 0.28);
+      background: rgba(180, 83, 9, 0.08);
+    }
+    [data-theme="light"] .tripletriad .collection-badge {
+      border-color: rgba(67, 56, 202, 0.28);
+      background: rgba(67, 56, 202, 0.08);
+    }
+
+    .collection-title {
+      margin: 1.5rem 0 0.45rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .collection-copy {
+      max-width: 30rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .collection-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
+    .collection-tag {
+      font-family: var(--font-tech);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+    }
+
+    [data-theme="light"] .collection-tag {
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .collection-action {
+      margin-top: 1.25rem;
+      font-family: var(--font-tech);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--paper);
+    }
+
+    /* ── Future / Next Game Placeholder Slot ── */
+    .collection.upcoming {
+      border-style: dashed;
+      border-color: var(--line-strong);
+      background: var(--bg-surface);
+      opacity: 0.85;
+      cursor: default;
+    }
+
+    .collection.upcoming:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--line-strong);
+      background: var(--bg-card);
+      opacity: 1;
+    }
+
+    [data-theme="light"] .collection.upcoming {
+      border-color: rgba(15, 23, 42, 0.18);
+      background: rgba(241, 245, 249, 0.7);
+    }
+
+    [data-theme="light"] .collection.upcoming:hover {
+      border-color: rgba(15, 23, 42, 0.28);
+      background: rgba(226, 232, 240, 0.8);
+    }
+
+    .upcoming .collection-mark {
+      color: var(--subtle);
+      border-style: dashed;
+    }
+
+    .upcoming .collection-title {
+      color: var(--paper);
+      opacity: 0.78;
+    }
+
+    .upcoming .collection-action {
+      color: var(--subtle);
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-right {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .sister-link {
+      font-family: var(--font-tech);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--gold);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid rgba(229, 184, 105, 0.28);
+      background: rgba(229, 184, 105, 0.06);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .sister-link:hover {
+      border-color: var(--gold);
+      background: var(--gold-glow);
+    }
+
+    .sister-link:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .library { grid-template-columns: 1fr; }
+      .collection { min-height: 15rem; }
+      .masthead { gap: 0.75rem; }
+      .masthead-status { font-size: 0.74rem; padding: 0.25rem 0.6rem; }
+      .theme-toggle-btn { min-width: 44px; min-height: 44px; }
+    }
+
+    @media (max-width: 420px) {
+      .masthead { flex-direction: column; align-items: flex-start; }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+    }
+
+    @media (pointer: coarse) {
+      .theme-toggle-btn,
+      .source-btn,
+      .sister-link {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .theme-toggle-btn {
+        min-width: 44px;
+      }
+      .collection:active {
+        transform: scale(0.99);
+        border-color: var(--line-strong);
+      }
+    }
+
+    @media (hover: none) {
+      .collection:hover {
+        transform: none;
+        box-shadow: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+      .collection:hover { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-brand">
+        <span class="seal" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="7" width="12.5" height="16.5" rx="2" transform="rotate(-10 11.2 15.2)" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="14.5" y="7.5" width="12.5" height="16.5" rx="2" transform="rotate(8 20.7 15.7)" fill="rgba(229,184,105,0.12)" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M20.7 11.4L22 14.5L25.1 15.8L22 17.1L20.7 20.2L19.4 17.1L16.3 15.8L19.4 14.5L20.7 11.4Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="masthead-title">Mini Game // Arcade Hub</span>
+      </div>
+      <div class="masthead-actions">
+        <button class="theme-toggle-btn" type="button" aria-label="Switch to light theme" title="Switch to light theme" data-theme-state="dark">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <div class="masthead-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="masthead-status-text">Playable Collection • 1:1 Remakes</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <span class="hero-kicker">Playable RPG Card Mini-Games</span>
+      <h1>Classic tables.<br>One playable arcade.</h1>
+      <p class="intro">
+        A personal arcade of faithful, standalone 1:1 browser recreations of iconic RPG card mini-games.
+        Each title pairs a deterministic rules engine with fair-information AI opponents, full deck builders, and procedural Web Audio—ready to play right from the browser.
+      </p>
+
+      <div class="section-header">
+        <span class="section-label">Available Mini-Games</span>
+        <div class="section-meta">
+          <div class="source-switcher" role="group" aria-label="Launch source" hidden>
+            <button class="source-btn" type="button" data-source-mode="local" aria-pressed="true">Local</button>
+            <button class="source-btn" type="button" data-source-mode="live" aria-pressed="false">Live</button>
+          </div>
+          <span class="section-count">3 Playable Games • Expanding Collection</span>
+        </div>
+      </div>
+
+      <nav class="library" aria-label="Playable mini-games">
+        <a
+          class="collection digimon"
+          href="https://christoctavianus-0000.github.io/Digimon-Card-Battle/"
+          data-live-href="https://christoctavianus-0000.github.io/Digimon-Card-Battle/"
+          data-local-href="Digimon%20Card%20Battle/dist/index.html"
+        >
+          <div class="collection-top">
+            <span class="collection-mark" aria-hidden="true"><img src="assets/icons/digivice.svg" alt="" width="30" height="30" /></span>
+            <span class="collection-badge">PS1 • Tactical Card Battler</span>
+          </div>
+          <h2 class="collection-title">Digimon Digital Card Battle</h2>
+          <p class="collection-copy">Faithful 1:1 PlayStation battle arena with all 301 cards, 138 canonical duelist decks, Armor Digivolution, Deck Builder, and 3-tier fair AI.</p>
+          <div class="collection-tags" aria-label="Included features">
+            <span class="collection-tag">301 Cards</span>
+            <span class="collection-tag">138 Decks</span>
+            <span class="collection-tag">Deck Builder</span>
+            <span class="collection-tag">Card Codex</span>
+            <span class="collection-tag">3-Tier AI</span>
+            <span class="collection-tag">Web Audio</span>
+          </div>
+          <span class="collection-action">Play Digimon Card Battle →</span>
+        </a>
+
+        <a
+          class="collection bnd"
+          href="https://christoctavianus-0000.github.io/BnD-Card-Game/"
+          data-live-href="https://christoctavianus-0000.github.io/BnD-Card-Game/"
+          data-local-href="Bravely%20Default%20II%20-%20BnD%20Card%20Game/dist/index.html"
+        >
+          <div class="collection-top">
+            <span class="collection-mark" aria-hidden="true"><img src="assets/icons/bnd-crest.svg" alt="" width="30" height="30" /></span>
+            <span class="collection-badge">5×5 Grid • Bind &amp; Divide</span>
+          </div>
+          <h2 class="collection-title">Bravely Default II — B'n'D</h2>
+          <p class="collection-copy">All 105 Monster, Job, and Character cards on a 5×5 tactical board with 21 duelists (Ranks C–S), Keepsies rules, Sandbox Mode, and PWA support.</p>
+          <div class="collection-tags" aria-label="Included features">
+            <span class="collection-tag">105 Cards</span>
+            <span class="collection-tag">21 Duelists</span>
+            <span class="collection-tag">5×5 Tactics</span>
+            <span class="collection-tag">Deck Builder</span>
+            <span class="collection-tag">Sandbox Mode</span>
+            <span class="collection-tag">Mobile PWA</span>
+          </div>
+          <span class="collection-action">Play B'n'D Card Game →</span>
+        </a>
+
+        <a
+          class="collection tripletriad"
+          href="https://christoctavianus-0000.github.io/FF8-Triple-Triad/"
+          data-live-href="https://christoctavianus-0000.github.io/FF8-Triple-Triad/"
+          data-local-href="Final%20Fantasy%20VIII%20-%20Triple%20Triad/dist/index.html"
+        >
+          <div class="collection-top">
+            <span class="collection-mark" aria-hidden="true"><img src="assets/icons/triple-triad.svg" alt="" width="30" height="30" /></span>
+            <span class="collection-badge">PS1 • 3×3 Card Duel</span>
+          </div>
+          <h2 class="collection-title">Final Fantasy VIII — Triple Triad</h2>
+          <p class="collection-copy">110 canonical cards across 8 FF8 regions with Same, Same Wall, Plus, Combo, Elemental, Sudden Death, Balamb CC Group, and Queen of Cards.</p>
+          <div class="collection-tags" aria-label="Included features">
+            <span class="collection-tag">110 Cards</span>
+            <span class="collection-tag">8 Regions</span>
+            <span class="collection-tag">CC Group</span>
+            <span class="collection-tag">Rule Spread</span>
+            <span class="collection-tag">Card Album</span>
+            <span class="collection-tag">3-Tier AI</span>
+          </div>
+          <span class="collection-action">Play Triple Triad →</span>
+        </a>
+
+        <div class="collection upcoming" aria-label="Future mini-game slot">
+          <div class="collection-top">
+            <span class="collection-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="collection-badge">Future Entry</span>
+          </div>
+          <h2 class="collection-title">Next Tabletop</h2>
+          <p class="collection-copy">More classic RPG card and board mini-games will be added to this arcade as new recreations are built.</p>
+          <div class="collection-tags">
+            <span class="collection-tag">Upcoming Game</span>
+          </div>
+          <span class="collection-action">To Be Built…</span>
+        </div>
+      </nav>
+    </main>
+
+    <footer>
+      <span>Standalone 1:1 browser card games with deterministic engines and procedural audio.</span>
+      <div class="footer-right">
+        <span>Mini Game Arcade</span>
+        <a class="sister-link" href="https://christoctavianus-0000.github.io/Game-Guide/" target="_blank" rel="noopener noreferrer">Game Guide Codex ↗</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

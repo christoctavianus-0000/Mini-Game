@@ -1,0 +1,10 @@
+# Separate nested game repositories
+/Digimon Card Battle/
+/Bravely Default II - BnD Card Game/
+/Final Fantasy VIII - Triple Triad/
+
+# Build / tool artifacts
+/node_modules/
+/_site/
+.DS_Store
+Thumbs.db
