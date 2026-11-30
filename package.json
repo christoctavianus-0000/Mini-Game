@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node serve.mjs",
     "test": "node --test tests/landing.test.mjs",
-    "check": "node --check themeToggle.js && node --check launcher.js && node --check serve.mjs && node --test tests/landing.test.mjs",
+    "check": "node --check themeToggle.js && node --check launcher.js && node --check arcadeAuth.js && node --check serve.mjs && node --test tests/landing.test.mjs",
+    "check:server": "npm --prefix server run typecheck && npm --prefix server test && npm --prefix server run build",
     "check:digimon": "npm --prefix \"Digimon Card Battle\" test && npm --prefix \"Digimon Card Battle\" run build",
     "check:bnd": "npm --prefix \"Bravely Default II - BnD Card Game\" test && npm --prefix \"Bravely Default II - BnD Card Game\" run build",
     "check:ff8": "npm --prefix \"Final Fantasy VIII - Triple Triad\" test && npm --prefix \"Final Fantasy VIII - Triple Triad\" run build"

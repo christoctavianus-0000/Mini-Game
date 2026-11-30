@@ -32,7 +32,7 @@ jobs:
       - name: Stage static site
         run: |
           mkdir -p _site
-          cp index.html themeToggle.js launcher.js _site/
+          cp index.html themeToggle.js launcher.js arcadeAuth.js _site/
           cp -r assets _site/assets
 
       - name: Setup Pages

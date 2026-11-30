@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1017">
   <meta name="description" content="A growing collection of faithful, standalone 1:1 browser recreations of classic RPG card mini-games.">
+  <meta name="mini-game-api-url" content="">
   <title>Mini Game | Arcade Hub</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/arcade-seal.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +16,7 @@
   </script>
   <script src="themeToggle.js"></script>
   <script src="launcher.js" defer></script>
+  <script src="arcadeAuth.js" defer></script>
   <style>
     :root {
       color-scheme: dark;
@@ -651,6 +653,298 @@
       }
       .collection:hover { transform: none !important; }
     }
+
+    /* ── Arcade Cloud Account & Sync UI ── */
+    .arcade-account-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      color: var(--paper);
+      font-family: var(--font-tech);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease-out;
+    }
+
+    .arcade-account-btn:hover {
+      border-color: var(--gold);
+      background: var(--bg-card-hover);
+    }
+
+    .arcade-account-btn:active {
+      transform: scale(0.97);
+    }
+
+    .arcade-account-btn:focus-visible,
+    .auth-close-btn:focus-visible,
+    .auth-tab:focus-visible,
+    .auth-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .arcade-account-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--subtle);
+      flex-shrink: 0;
+    }
+
+    .arcade-account-dot[data-state="online"] {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+
+    .collection-sync-pill {
+      margin-top: 0.85rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.08);
+      color: #86efac;
+      font-family: var(--font-tech);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    [data-theme="light"] .collection-sync-pill {
+      color: #15803d;
+      border-color: rgba(21, 128, 61, 0.3);
+      background: rgba(21, 128, 61, 0.08);
+    }
+
+    .collection-sync-pill[data-synced="false"] {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+
+    .arcade-auth-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(5, 8, 14, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    .arcade-auth-modal {
+      width: min(440px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--paper);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .auth-modal-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--gold);
+    }
+
+    .auth-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      padding: 0.25rem;
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg-abyss);
+    }
+
+    .auth-tab {
+      border: 0;
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-tech);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .auth-tab.is-active {
+      background: var(--gold);
+      color: #0b1017;
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .auth-field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .auth-field input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-abyss);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-card);
+      color: var(--paper);
+      font-family: var(--font-tech);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .auth-btn--primary {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: #0b1017;
+    }
+
+    .auth-oauth-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .auth-error {
+      margin: 0.5rem 0 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      font-size: 0.84rem;
+    }
+
+    .auth-saves-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .auth-save-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-abyss);
+    }
+
+    .auth-save-row strong {
+      color: var(--paper);
+    }
+
+    .auth-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .auth-server-details {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .auth-server-row {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+
+    .auth-server-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg-abyss);
+      color: var(--paper);
+      font-size: 0.8rem;
+    }
+
+    .auth-server-row .auth-btn {
+      width: auto;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    @media (pointer: coarse) {
+      .arcade-account-btn,
+      .auth-btn,
+      .auth-tab,
+      .auth-close-btn {
+        min-height: 44px;
+      }
+      .auth-field input,
+      .auth-server-row input {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -675,6 +969,10 @@
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
           </svg>
+        </button>
+        <button class="arcade-account-btn" type="button" aria-label="Sign in for Cloud Saves">
+          <span class="arcade-account-dot" data-state="offline" aria-hidden="true"></span>
+          <span class="arcade-account-label">Sign In</span>
         </button>
         <div class="masthead-status">
           <span class="status-dot" aria-hidden="true"></span>
@@ -723,6 +1021,7 @@
             <span class="collection-tag">3-Tier AI</span>
             <span class="collection-tag">Web Audio</span>
           </div>
+          <div class="collection-sync-pill" data-game-slug="digimon" hidden></div>
           <span class="collection-action">Play Digimon Card Battle →</span>
         </a>
 
@@ -746,6 +1045,7 @@
             <span class="collection-tag">Sandbox Mode</span>
             <span class="collection-tag">Mobile PWA</span>
           </div>
+          <div class="collection-sync-pill" data-game-slug="bnd" hidden></div>
           <span class="collection-action">Play B'n'D Card Game →</span>
         </a>
 
@@ -769,6 +1069,7 @@
             <span class="collection-tag">Card Album</span>
             <span class="collection-tag">3-Tier AI</span>
           </div>
+          <div class="collection-sync-pill" data-game-slug="ff8-tt" hidden></div>
           <span class="collection-action">Play Triple Triad →</span>
         </a>
 
@@ -798,6 +1099,64 @@
         <a class="sister-link" href="https://christoctavianus-0000.github.io/Game-Guide/" target="_blank" rel="noopener noreferrer">Game Guide Codex ↗</a>
       </div>
     </footer>
+  </div>
+
+  <div class="arcade-auth-backdrop" hidden>
+    <div class="arcade-auth-modal" role="dialog" aria-modal="true" aria-labelledby="arcade-auth-title">
+      <div class="auth-modal-head">
+        <h2 id="arcade-auth-title">Arcade Cloud Account</h2>
+        <button class="auth-close-btn" type="button" data-auth-close aria-label="Close Account Modal">✕</button>
+      </div>
+
+      <div data-auth-signed-out>
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab is-active" type="button" role="tab" data-auth-mode="signin" aria-selected="true">Sign In</button>
+          <button class="auth-tab" type="button" role="tab" data-auth-mode="signup" aria-selected="false">Create Account</button>
+        </div>
+
+        <form data-auth-form>
+          <div class="auth-field" data-auth-name-field hidden>
+            <label for="arcade-auth-name">Display Name</label>
+            <input id="arcade-auth-name" data-auth-name type="text" autocomplete="name" placeholder="Player One">
+          </div>
+          <div class="auth-field">
+            <label for="arcade-auth-email">Email</label>
+            <input id="arcade-auth-email" data-auth-email type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="auth-field">
+            <label for="arcade-auth-password">Password</label>
+            <input id="arcade-auth-password" data-auth-password type="password" autocomplete="current-password" minlength="8" placeholder="Minimum 8 characters" required>
+          </div>
+          <div class="auth-error" data-auth-error hidden></div>
+          <button class="auth-btn auth-btn--primary" type="submit" data-auth-submit>Sign In</button>
+        </form>
+
+        <div class="auth-oauth-row" data-auth-oauth-row hidden>
+          <button class="auth-btn" type="button" data-auth-provider="google" hidden>Continue with Google</button>
+          <button class="auth-btn" type="button" data-auth-provider="github" hidden>Continue with GitHub</button>
+        </div>
+      </div>
+
+      <div data-auth-signed-in hidden>
+        <div class="auth-save-row">
+          <strong data-auth-profile-name>Arcade Player</strong>
+          <span data-auth-profile-email></span>
+        </div>
+        <div class="auth-saves-list" data-auth-saves-list></div>
+        <div class="auth-actions-row">
+          <button class="auth-btn" type="button" data-auth-refresh>Refresh Sync</button>
+          <button class="auth-btn" type="button" data-auth-signout>Sign Out</button>
+        </div>
+      </div>
+
+      <details class="auth-server-details">
+        <summary data-auth-api-status>Cloud Server Connection</summary>
+        <div class="auth-server-row">
+          <input type="url" data-auth-api-url placeholder="https://your-mini-game-api.vercel.app" aria-label="Cloud API URL">
+          <button class="auth-btn" type="button" data-auth-api-save>Save URL</button>
+        </div>
+      </details>
+    </div>
   </div>
 </body>
 </html>

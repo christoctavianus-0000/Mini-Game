@@ -6,5 +6,10 @@
 # Build / tool artifacts
 /node_modules/
 /_site/
+/server/node_modules/
+/server/dist/
+/server/.env
+/server/.env.local
+/server/.vercel/
 .DS_Store
 Thumbs.db

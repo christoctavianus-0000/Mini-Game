@@ -14,6 +14,7 @@ test('required files and SVG emblems exist and are valid', () => {
     'index.html',
     'themeToggle.js',
     'launcher.js',
+    'arcadeAuth.js',
     'serve.mjs',
     'package.json',
     'README.md',
@@ -44,6 +45,7 @@ test('index.html contains required structure, cards, assets, and responsive/a11y
   assert.match(head, /mini_game_theme/, 'Missing pre-paint mini_game_theme snippet');
   assert.match(head, /<script\s+src="themeToggle\.js"><\/script>/, 'Missing themeToggle.js in <head>');
   assert.match(head, /<script\s+src="launcher\.js"\s+defer><\/script>/, 'Missing deferred launcher.js in <head>');
+  assert.match(head, /<script\s+src="arcadeAuth\.js"\s+defer><\/script>/, 'Missing deferred arcadeAuth.js in <head>');
 
   // Controls & CSS quality invariants
   assert.match(html, /class="theme-toggle-btn"/, 'Missing .theme-toggle-btn');
@@ -216,6 +218,7 @@ test('serve.mjs serves hub assets, local game dist builds, and blocks path trave
       { path: '/', contentType: /text\/html/ },
       { path: '/themeToggle.js', contentType: /application\/javascript/ },
       { path: '/launcher.js', contentType: /application\/javascript/ },
+      { path: '/arcadeAuth.js', contentType: /application\/javascript/ },
       { path: '/assets/icons/arcade-seal.svg', contentType: /image\/svg\+xml/ },
       { path: '/assets/icons/digivice.svg', contentType: /image\/svg\+xml/ },
       { path: '/assets/icons/bnd-crest.svg', contentType: /image\/svg\+xml/ },
@@ -260,4 +263,55 @@ test('serve.mjs serves hub assets, local game dist builds, and blocks path trave
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('arcadeAuth.js resolves API URLs, extracts OAuth codes, and formats summaries safely', () => {
+  const code = fs.readFileSync(path.join(ROOT_DIR, 'arcadeAuth.js'), 'utf8');
+  const sandbox = { window: {}, URL, URLSearchParams };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(code, sandbox);
+  const auth = sandbox.window.__miniGameAuth;
+
+  assert.equal(
+    auth.resolveApiBaseUrl({
+      location: { protocol: 'http:', hostname: '127.0.0.1' },
+      metaUrl: '',
+      overrideUrl: '',
+    }),
+    'http://127.0.0.1:3001'
+  );
+
+  assert.equal(
+    auth.resolveApiBaseUrl({
+      location: { protocol: 'https:', hostname: 'christoctavianus-0000.github.io' },
+      metaUrl: 'https://mini-game-api.vercel.app/',
+      overrideUrl: '',
+    }),
+    'https://mini-game-api.vercel.app'
+  );
+
+  assert.equal(
+    auth.resolveApiBaseUrl({
+      location: { protocol: 'https:', hostname: 'christoctavianus-0000.github.io' },
+      metaUrl: '',
+      overrideUrl: 'https://custom.example.com/',
+    }),
+    'https://custom.example.com'
+  );
+
+  assert.equal(auth.extractOAuthCode('?foo=1&arcade_code=abc_123'), 'abc_123');
+  assert.equal(auth.extractOAuthCode('?foo=1'), null);
+
+  assert.equal(
+    auth.formatGameSummary('bnd', { rank: 'A', cardsCollected: 42, points: 180 }),
+    'Rank A • 42/105 Cards • 180 Pt'
+  );
+  assert.equal(
+    auth.formatGameSummary('digimon', { opponentsDefeated: 12, totalWins: 18 }),
+    '12/138 Defeated • 18 Wins'
+  );
+  assert.equal(
+    auth.formatGameSummary('ff8-tt', { cardsCollected: 55, defeatedNpcs: 9 }),
+    '55/110 Cards • 9 NPCs'
+  );
 });
